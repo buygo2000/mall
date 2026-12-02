@@ -105,44 +105,32 @@ async function checkGoogle(url){
 
 // 获取可用 Worker
 async function getWorker(){
-
-    const cacheWorker = localStorage.getItem("worker");
-    if(cacheWorker){
-        if(await checkGoogle(cacheWorker)){
-            return cacheWorker;
-        }
-        localStorage.removeItem("worker");
-        localStorage.removeItem("worker_time");
-
+  const cacheWorker = localStorage.getItem("worker");
+  if (cacheWorker && workers.includes(cacheWorker)) {
+    if (await checkGoogle(cacheWorker)) {
+      return cacheWorker;
     }
-    let list=[...workers];
-    while(list.length>0){
+  }
 
-        const index=Math.floor(Math.random()*list.length);
+  localStorage.removeItem("worker");
+  localStorage.removeItem("worker_time");
 
-        const worker=list[index];
+  let list = [...workers];
+  while (list.length > 0) {
+    const index = Math.floor(Math.random() * list.length);
+    const worker = list[index];
+    list.splice(index, 1);
 
-        list.splice(index,1);
-
-        const ok=await checkGoogle(worker);
-
-        if(ok){
-
-            localStorage.setItem("worker",worker);
-            localStorage.setItem("worker_time",Date.now());
-
-
-            return worker;
-
-        }
-
-        
-
+    const ok = await checkGoogle(worker);
+    if (ok) {
+      localStorage.setItem("worker", worker);
+      localStorage.setItem("worker_time", Date.now());
+      return worker;
     }
-
-    return null;
-
+  }
+  return null;
 }
+
 
 //==================== 开始 ====================
 
